@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sansala Gangadari | Machine learning and NLP</title>
+<meta name="description" content="Portfolio of Sansala Gangadari, a final-year Computer Science and Engineering student working on machine learning, NLP and efficient LLM inference.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B3A8A'/%3E%3Cpath d='M12 40h10v-8h10v-12h10v8h10' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Literata:opsz,wght@7..72,400..600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --paper: #F1F4F9;
+    --panel: #FFFFFF;
+    --ink: #10182B;
+    --muted: #55607A;
+    --line: #D5DCE8;
+    --accent: #1B3A8A;
+    --accent-ink: #FFFFFF;
+    --error: #C9731A;
+    --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+    --text: "Literata", Georgia, "Times New Roman", serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #0E1424;
+      --panel: #151D33;
+      --ink: #E7ECF6;
+      --muted: #9AA5BC;
+      --line: #2A3552;
+      --accent: #8FB0FF;
+      --accent-ink: #0E1424;
+      --error: #F0A04B;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--text);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+  .skip {
+    position: absolute; left: 1rem; top: -4rem;
+    background: var(--accent); color: var(--accent-ink);
+    padding: .6rem 1rem; border-radius: 8px; z-index: 10;
+  }
+  .skip:focus { top: 1rem; }
+
+  .wrap { width: min(1080px, 100% - 3rem); margin-inline: auto; }
+
+  h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: clamp(3rem, 8vw, 6rem) 0 clamp(2.5rem, 6vw, 4.5rem); }
+  .hero .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+  .hero h1 { font-size: clamp(2.8rem, 7vw, 5rem); font-weight: 800; letter-spacing: -0.03em; }
+  .hero .role { font-size: 1.25rem; margin: 1.4rem 0 0; max-width: 34ch; }
+  .hero .sub { color: var(--muted); margin: .8rem 0 0; max-width: 44ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+  .btn {
+    font-family: var(--display); font-weight: 600; font-size: 1rem;
+    padding: .7rem 1.25rem; border-radius: 8px; text-decoration: none;
+    border: 1.5px solid var(--accent); display: inline-block;
+  }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-quiet { color: var(--accent); background: transparent; }
+  .btn-quiet:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+
+  /* ---------- Precision widget ---------- */
+  .lab { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem 1.25rem 1.1rem; }
+  .lab svg { display: block; width: 100%; height: auto; }
+  .lab .grid-line { stroke: var(--line); stroke-width: 1; }
+  .lab .orig { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  .lab .quant { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+  .lab .err { fill: var(--error); fill-opacity: .28; stroke: none; }
+  .bits {
+    display: inline-flex; border: 1.5px solid var(--line); border-radius: 8px; overflow: hidden;
+    margin: .9rem 0 0; background: var(--paper);
+  }
+  .bits input { position: absolute; opacity: 0; pointer-events: none; }
+  .bits label {
+    font-family: var(--display); font-weight: 600; font-size: .95rem;
+    padding: .45rem .9rem; cursor: pointer; color: var(--muted);
+    border-right: 1px solid var(--line);
+  }
+  .bits label:last-of-type { border-right: 0; }
+  .bits input:checked + label { background: var(--accent); color: var(--accent-ink); }
+  .bits input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .readout { margin: .8rem 0 0; font-size: .95rem; color: var(--muted); min-height: 3.2em; }
+  .readout strong { color: var(--ink); font-weight: 600; }
+  .key { display: flex; gap: 1.1rem; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin-top: .5rem; }
+  .key span::before { content: ""; display: inline-block; width: 1.1rem; height: 0; border-top: 2.5px solid; margin-right: .4rem; vertical-align: middle; }
+  .key .k-orig::before { border-color: var(--muted); border-top-width: 1.5px; }
+  .key .k-quant::before { border-color: var(--accent); }
+  .key .k-err::before { border-color: var(--error); opacity: .6; border-top-width: 6px; }
+
+  /* ---------- Sections ---------- */
+  .section { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 1rem 3rem; padding: clamp(2.5rem, 5vw, 4rem) 0; }
+  .section > h2 { font-size: 1.5rem; font-weight: 700; }
+  .section + .section { border-top: 1px solid var(--line); }
+  .body > * + * { margin-top: 1.1rem; }
+  .body p { margin: 0; max-width: 68ch; }
+  .meta { color: var(--muted); font-size: .95rem; }
+  .stack { color: var(--muted); font-size: .95rem; font-style: italic; }
+  .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem; align-items: start; }
+  .portrait { width: 132px; height: 132px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); }
+
+  .job h3 { font-size: 1.25rem; font-weight: 700; }
+  .job ul { margin: .8rem 0 0; padding-left: 1.2rem; max-width: 68ch; }
+  .job li + li { margin-top: .5rem; }
+
+  .feature + .feature { margin-top: 2.4rem; }
+  .feature h3 { font-size: 1.4rem; font-weight: 700; }
+  .feature h3 a { color: inherit; text-decoration: none; }
+  .feature h3 a:hover { color: var(--accent); text-decoration: underline; }
+  .feature .meta { margin: .35rem 0 .7rem; }
+  .more { margin-top: 2.6rem; padding-top: 1.6rem; border-top: 1px solid var(--line); display: grid; gap: 1.6rem; }
+  .more h3 { font-size: 1.1rem; font-weight: 700; }
+  .more h3 a { color: inherit; text-decoration: none; }
+  .more h3 a:hover { color: var(--accent); text-decoration: underline; }
+  .more p { margin-top: .25rem; }
+  .more .stack { margin-top: .25rem; }
+
+  .skills { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .6rem 1.6rem; margin: 0; }
+  .skills dt { font-family: var(--display); font-weight: 600; }
+  .skills dd { margin: 0; }
+
+  .plain { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem; }
+  .plain li { max-width: 68ch; }
+  .plain .year { color: var(--muted); font-size: .95rem; }
+
+  .contact-links { display: flex; flex-wrap: wrap; gap: .6rem 1.8rem; font-family: var(--display); font-weight: 600; }
+
+  footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--muted); font-size: .9rem; }
+
+  @media (max-width: 860px) {
+    .hero .wrap { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .section { grid-template-columns: 1fr; gap: .8rem; }
+    .about-grid { grid-template-columns: 1fr; }
+    .skills { grid-template-columns: 1fr; gap: .1rem; }
+    .skills dd { margin-bottom: .7rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Sansala Gangadari</h1>
+      <p class="role">I build machine learning and NLP systems, from research to production.</p>
+      <p class="sub">Final-year Computer Science and Engineering student at the University of Moratuwa. I research efficient LLM inference and have shipped ML pipelines for real business workflows.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#projects">See my projects</a>
+        <a class="btn btn-quiet" href="mailto:sansala.22@cse.mrt.ac.lk">Email me</a>
+      </div>
+    </div>
+
+    <!-- Interactive precision demo: ties to the final-year project on adaptive quantization -->
+    <figure class="lab" style="margin:0">
+      <svg id="wave" viewBox="0 0 560 250" role="img" aria-label="A smooth signal and its quantized version">
+        <line class="grid-line" x1="16" y1="125" x2="544" y2="125"></line>
+        <path id="err" class="err" d=""></path>
+        <path id="orig" class="orig" d=""></path>
+        <path id="quant" class="quant" d=""></path>
+      </svg>
+      <div class="key" aria-hidden="true">
+        <span class="k-orig">Original values</span>
+        <span class="k-quant">Stored at this precision</span>
+        <span class="k-err">Rounding error</span>
+      </div>
+      <div class="bits" role="radiogroup" aria-label="Bits per value">
+        <input type="radio" name="bits" id="b16" value="16"><label for="b16">16-bit</label>
+        <input type="radio" name="bits" id="b8" value="8"><label for="b8">8-bit</label>
+        <input type="radio" name="bits" id="b4" value="4" checked><label for="b4">4-bit</label>
+        <input type="radio" name="bits" id="b3" value="3"><label for="b3">3-bit</label>
+        <input type="radio" name="bits" id="b2" value="2"><label for="b2">2-bit</label>
+      </div>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <figcaption class="meta" style="font-size:.9rem">Fewer bits make a model smaller and faster, at the cost of rounding error. My final-year project chooses the precision automatically while the model runs.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <section class="section" id="about">
+    <h2>About</h2>
+    <div class="body">
+      <div class="about-grid">
+        <div class="body">
+          <p>I'm a final-year Computer Science and Engineering student at the University of Moratuwa, specialising in Data Science and Engineering with a minor in Mathematics.</p>
+          <p>My work sits between research and deployment: an accepted paper on Sinhala hate-speech detection, a final-year project on adaptive quantization for edge LLMs, and an internship where I built ML pipelines and integrated them into a live POS system.</p>
+        </div>
+        <img class="portrait" src="profile.jpg" alt="Portrait of Sansala Gangadari" width="132" height="132" onerror="this.remove()">
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="experience">
+    <h2>Experience</h2>
+    <div class="body">
+      <article class="job">
+        <h3>Software Engineer Intern, Keen Mind Mobile Solutions (Pvt) Ltd.</h3>
+        <p class="meta">December 2025 to June 2026</p>
+        <ul>
+          <li>Developed the Purchase and Sales modules of a POS system end to end, from SQL Server database design and .NET/C# REST APIs to frontend integration.</li>
+          <li>Developed and deployed an ML pipeline that automates purchase order generation, using LightGBM, MLflow and AWS SageMaker, with drift monitoring and POS integration.</li>
+          <li>Implemented the deep learning backend for a tile visualisation application using Depth Anything, Mask2Former, PyTorch and OpenCV.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <h2>Projects</h2>
+    <div class="body">
+
+      <article class="feature">
+        <h3><a href="https://github.com/uom-cse-fyp-2026" rel="noopener">Compiler-Directed Adaptive Quantization Framework for Edge LLMs</a></h3>
+        <p class="meta">Final-year project, January 2026 to present</p>
+        <p>A compiler and runtime that adjust the precision of an LLM's weights, activations and KV cache while it runs, so models stay fast on x86 and ARM edge CPUs. I'm building the MLIR/LLVM pipeline that profiles per-layer sensitivity and hardware cost, then generates specialised low-bit kernels for a runtime controller that switches precision based on device conditions.</p>
+        <p class="stack">Python, PyTorch, C++, LLVM/MLIR, Triton-CPU, llama.cpp</p>
+        <p><a href="https://github.com/uom-cse-fyp-2026" rel="noopener">View on GitHub</a></p>
+      </article>
+
+      <article class="feature">
+        <h3><a href="https://github.com/nimesh-chandula/Sinhala-Noisy-Hatespeech-Data" rel="noopener">Robustness of SLM-Based Sinhala Hate Speech Detection</a></h3>
+        <p class="meta">Research paper, accepted at ALTA 2026</p>
+        <p>We studied how realistic text noise, such as transliteration, code-mixing and misspellings, affects Sinhala hate-speech detection. I benchmarked traditional ML, encoder models and small language models with full fine-tuning and 4-bit QLoRA.</p>
+        <p class="stack">Python, PyTorch, Hugging Face</p>
+        <p><a href="https://github.com/nimesh-chandula/Sinhala-Noisy-Hatespeech-Data" rel="noopener">View on GitHub</a></p>
+      </article>
+
+      <div class="more">
+        <article>
+          <h3><a href="https://github.com/AI-Driven-Document-Analysis-System" rel="noopener">AI-Driven Document Analysis System</a></h3>
+          <p class="meta">2025</p>
+          <p>An end-to-end document processing system covering classification, OCR, layout parsing, abstractive summarisation and RAG-based semantic search.</p>
+          <p class="stack">Python, LayoutLMv3, Tesseract OCR, Pegasus, BART, Sentence-BERT, LangChain, Chroma, GPT-3.5-turbo</p>
+        </article>
+        <article>
+          <h3><a href="https://github.com/ResumeRover/Main" rel="noopener">AI-Driven Resume Screening System</a></h3>
+          <p class="meta">2025</p>
+          <p>An AI-powered resume screening platform on a microservices and serverless architecture, with NLP-based resume parsing and candidate ranking.</p>
+          <p class="stack">Python (FastAPI), SpaCy, MongoDB, React.js</p>
+        </article>
+        <article>
+          <h3><a href="https://github.com/NaveenSandaruwan/IFRS" rel="noopener">IFRS 16 Lease Management System for Softlogic Life PLC</a></h3>
+          <p class="meta">2026</p>
+          <p>A web platform that replaces spreadsheet-based IFRS 16 lease management with an automated, role-based system. I built the reporting module, which generates the lease indenture summary, monthly rent payment schedule and lease liability reports.</p>
+          <p class="stack">React.js, TypeScript, ASP.NET Core, PostgreSQL, Entity Framework Core</p>
+        </article>
+        <article>
+          <h3><a href="https://github.com/Gangadari11/RPAL-Interpreter" rel="noopener">RPAL Interpreter</a></h3>
+          <p class="meta">2025</p>
+          <p>An interpreter for the RPAL functional language, written from scratch with a lexer, recursive-descent parser, tree standardiser and CSE machine.</p>
+          <p class="stack">Python</p>
+        </article>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section" id="skills">
+    <h2>Skills</h2>
+    <div class="body">
+      <dl class="skills">
+        <dt>Programming languages</dt><dd>Python, C++, Java, C#, SQL</dd>
+        <dt>Technical fields</dt><dd>Natural Language Processing, Machine Learning, Computer Vision, MLOps</dd>
+        <dt>Databases</dt><dd>PostgreSQL, MongoDB, MySQL, SQL Server</dd>
+        <dt>Tools and services</dt><dd>AWS (SageMaker), Git, Hugging Face, MLflow</dd>
+        <dt>Frameworks and libraries</dt><dd>PyTorch, scikit-learn, Pandas, NumPy, FastAPI, LangChain, OpenCV, ASP.NET Core, React</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="highlights">
+    <h2>Highlights</h2>
+    <div class="body">
+      <ul class="plain">
+        <li>IEEE Innoverse Article Competition 2025, finalist.
+          <a href="https://drive.google.com/file/d/1cUHmBY4YAoZCQ4UM9wxtYqHF0QhWg3rE/view?usp=sharing" rel="noopener">Article</a>,
+          <a href="https://drive.google.com/file/d/1A2C95tVABTWHGjmOmkNPPbzUvT0p6GWh/view?usp=sharing" rel="noopener">certificate</a></li>
+        <li>OCTAVE Data Science Competition 2025, finalist.
+          <a href="https://drive.google.com/file/d/1Hun-UX5G65R7XaOJ93pRiGF0NoieFRt8/view?usp=sharing" rel="noopener">Certificate</a></li>
+        <li>ComFix 2025, finalist.
+          <a href="https://drive.google.com/file/d/1JExGlHhgPmnd8oHOgGiLSQ29W7xbgwHA/view?usp=sharing" rel="noopener">Certificate</a></li>
+        <li>Mora Extreme 9.0 Coding Hackathon, placed 35th out of about 500 participants.
+          <a href="https://drive.google.com/file/d/1XOCU3ZVt4riWEawryYP_DsWyrvY3AGhe/view?usp=sharing" rel="noopener">Certificate</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="education">
+    <h2>Education</h2>
+    <div class="body">
+      <ul class="plain">
+        <li>
+          <strong>BSc Eng (Hons) in Computer Science and Engineering</strong>, University of Moratuwa
+          <div class="year">2023 to present. Specialisation: Data Science and Engineering. Minor: Mathematics. CGPA 3.68.</div>
+        </li>
+        <li>
+          <strong>Diploma in Cyber Security and Ethical Hacking</strong>, ATARI Institute, Borella
+          <div class="year">2022 to 2023. <a href="https://drive.google.com/file/d/1uFDdtYFlL5gd0b-MDRySd8hPt6uuI8E2/view" rel="noopener">Certificate</a></div>
+        </li>
+        <li>
+          <strong>G.C.E. Advanced Level</strong>, St. Paul's Girls' School, Colombo
+          <div class="year">2021 exam: 3A in Combined Mathematics, Physics and Chemistry.</div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="certifications">
+    <h2>Certifications</h2>
+    <div class="body">
+      <ul class="plain">
+        <li>Generative AI Foundations, AWS. <a href="https://drive.google.com/file/d/1TPZ1bTsCojMjCj1XuCAaOqBCrsb2pPOO/view?usp=sharing" rel="noopener">Certificate</a></li>
+        <li>Kaggle courses:
+          <a href="https://drive.google.com/file/d/19ku40bNx58G1wzadg5zJgs56hh8EVgmK/view?usp=sharing" rel="noopener">Data Cleaning</a>,
+          <a href="https://drive.google.com/file/d/1xL9LeNr5lTHnyf54C-VjH5Q32sQmVGQe/view?usp=sharing" rel="noopener">Feature Engineering</a>,
+          <a href="https://drive.google.com/file/d/1jsVMG3C7KzrD5F0slNd_kFnJUrljn0rM/view?usp=sharing" rel="noopener">Machine Learning Explainability</a>,
+          <a href="https://drive.google.com/file/d/1kPzXg-tVn8JHIYnVIAhO6gCe0ne6UF5V/view?usp=sharing" rel="noopener">Introduction to Pandas</a>,
+          <a href="https://drive.google.com/file/d/1Ea_nyej3__BpbGZfcaflUpDZHJKx3M_p/view?usp=sharing" rel="noopener">Introduction to Machine Learning</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <h2>Contact</h2>
+    <div class="body">
+      <p>The best way to reach me is by email. I'm open to ML, NLP and research engineering roles.</p>
+      <div class="contact-links">
+        <a href="mailto:sansala.22@cse.mrt.ac.lk">sansala.22@cse.mrt.ac.lk</a>
+        <a href="https://github.com/gangadari11" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/sansala-gangadari-0538422a5" rel="noopener">LinkedIn</a>
+        <a href="https://www.kaggle.com/uom220178x" rel="noopener">Kaggle</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">&copy; 2026 Sansala Gangadari</div>
+</footer>
+
+<script>
+  (function () {
+    var W = 560, H = 250, PAD = 16, N = 120;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // A smooth test signal in the range -1..1
+    var signal = [];
+    for (var i = 0; i < N; i++) {
+      var t = i / (N - 1);
+      signal.push(
+        0.62 * Math.sin(2 * Math.PI * 1.5 * t) +
+        0.28 * Math.sin(2 * Math.PI * 4.2 * t + 0.9) +
+        0.10 * Math.sin(2 * Math.PI * 9 * t)
+      );
+    }
+
+    function quantize(v, bits) {
+      var levels = Math.pow(2, bits);
+      var step = 2 / (levels - 1);
+      return Math.round((v + 1) / step) * step - 1;
+    }
+    function qAll(bits) { return signal.map(function (v) { return quantize(v, bits); }); }
+
+    function X(i) { return PAD + (i / (N - 1)) * (W - 2 * PAD); }
+    function Y(v) { return H / 2 - v * (H / 2 - PAD); }
+
+    var origEl = document.getElementById('orig');
+    var quantEl = document.getElementById('quant');
+    var errEl = document.getElementById('err');
+    var svg = document.getElementById('wave');
+    var readout = document.getElementById('readout');
+
+    // Original line never changes
+    origEl.setAttribute('d', signal.map(function (v, i) {
+      return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1);
+    }).join(''));
+
+    function stairs(q) {
+      var d = '';
+      for (var i = 0; i < N; i++) {
+        var xa = i === 0 ? X(0) : (X(i - 1) + X(i)) / 2;
+        var xb = i === N - 1 ? X(N - 1) : (X(i) + X(i + 1)) / 2;
+        var y = Y(q[i]).toFixed(1);
+        d += (i ? 'L' : 'M') + xa.toFixed(1) + ' ' + y + 'L' + xb.toFixed(1) + ' ' + y;
+      }
+      return d;
+    }
+    function errorShape(q) {
+      var fwd = signal.map(function (v, i) { return X(i).toFixed(1) + ' ' + Y(v).toFixed(1); });
+      var back = [];
+      for (var i = N - 1; i >= 0; i--) back.push(X(i).toFixed(1) + ' ' + Y(q[i]).toFixed(1));
+      return 'M' + fwd.join('L') + 'L' + back.join('L') + 'Z';
+    }
+    function draw(q) {
+      quantEl.setAttribute('d', stairs(q));
+      errEl.setAttribute('d', errorShape(q));
+    }
+
+    var current = qAll(4);
+    var raf = null;
+
+    function animateTo(target) {
+      if (raf) cancelAnimationFrame(raf);
+      if (reduce) { current = target; draw(current); return; }
+      var from = current.slice(), start = null, dur = 320;
+      function tick(ts) {
+        if (start === null) start = ts;
+        var p = Math.min((ts - start) / dur, 1);
+        var e = 1 - Math.pow(1 - p, 3);
+        current = from.map(function (v, i) { return v + (target[i] - v) * e; });
+        draw(current);
+        if (p < 1) raf = requestAnimationFrame(tick);
+      }
+      raf = requestAnimationFrame(tick);
+    }
+
+    function describe(bits) {
+      var levels = Math.pow(2, bits);
+      var q = qAll(bits), maxErr = 0;
+      for (var i = 0; i < N; i++) maxErr = Math.max(maxErr, Math.abs(q[i] - signal[i]));
+      var pct = (maxErr / 2) * 100;
+      var pctText = pct < 0.01 ? 'under 0.01%' : pct.toFixed(pct < 1 ? 2 : 1) + '%';
+      var size = Math.round((bits / 16) * 100);
+      readout.innerHTML = '<strong>' + bits + ' bits</strong> gives each value ' +
+        levels.toLocaleString('en-US') + ' possible levels. Largest rounding error: ' + pctText +
+        ' of the range. Storage: ' + size + '% of 16-bit.';
+      svg.setAttribute('aria-label', 'A smooth signal compared with its ' + bits + '-bit quantized version');
+    }
+
+    draw(current);
+    describe(4);
+
+    document.querySelectorAll('input[name="bits"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        var bits = parseInt(r.value, 10);
+        describe(bits);
+        animateTo(qAll(bits));
+      });
+    });
+  })();
+</script>
+</body>
+</html>
